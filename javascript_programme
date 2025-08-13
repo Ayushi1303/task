@@ -1,0 +1,39 @@
+function solution(D) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const dayValues = Array(7).fill(null); // Stores sums for each day index
+
+    // Step 1: Sum values for each day
+    for (let dateStr in D) {
+        const date = new Date(dateStr);
+        let dayIndex = (date.getDay() + 6) % 7; // getDay() => Sun=0,...,Sat=6; shift so Mon=0
+        dayValues[dayIndex] = (dayValues[dayIndex] || 0) + D[dateStr];
+    }
+
+    // Step 2: Fill missing days with average of prev and next
+    for (let i = 0; i < 7; i++) {
+        if (dayValues[i] === null) {
+            let prevIndex = (i - 1 + 7) % 7;
+            let nextIndex = (i + 1) % 7;
+
+            // Find previous available value
+            while (dayValues[prevIndex] === null) {
+                prevIndex = (prevIndex - 1 + 7) % 7;
+            }
+
+            // Find next available value
+            while (dayValues[nextIndex] === null) {
+                nextIndex = (nextIndex + 1) % 7;
+            }
+
+            dayValues[i] = Math.floor((dayValues[prevIndex] + dayValues[nextIndex]) / 2);
+        }
+    }
+
+    // Step 3: Build output dictionary
+    const result = {};
+    for (let i = 0; i < 7; i++) {
+        result[days[i]] = dayValues[i];
+    }
+
+    return result;
+}
